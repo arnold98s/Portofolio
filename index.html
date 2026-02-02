@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sekely Arnold - Portofoliu</title>
+    <link rel="stylesheet" href="globals.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-page">
+        <header class="header-frame">
+            <nav class="text-frame">
+                <h1 class="name">SEKELY ARNOLD</h1>
+                <div class="nav-links">
+                    <a href="#portofoliu">Portofoliu</a>
+                    <a href="#biografie">Biografie</a>
+                    <a href="#contact">Contact</a>
+                </div>
+            </nav>
+        </header>
+
+        <main class="layout-frame">
+            <section class="carousel-container" id="portofoliu">
+                <button class="nav-btn prev-btn" id="prevBtn" aria-label="Anterior">❮</button>
+                <div class="carousel-track"></div>
+                <button class="nav-btn next-btn" id="nextBtn" aria-label="Urmator">❯</button>
+            </section>
+
+            <section class="about-section" id="biografie">
+                <h2 class="section-title">BIOGRAFIE</h2>
+                <p class="content-text">
+                    Sekely Arnold este student la Universitatea de Artă și Design (UAD) din Cluj-Napoca. Activitatea sa artistică cuprinde pictura, grafica și mediul digital.
+                </p>
+            </section>
+
+            <section class="contact-section" id="contact">
+                <h2 class="section-title">CONTACT</h2>
+                <p class="content-text">
+                    Email: arnoldsekely@yahoo.com<br>
+                    Locație: Cluj-Napoca, România
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <dialog class="picture-info-pop-up">
+        <div class="pop-up-wrapper">
+            <button class="close-button" type="button">×</button>
+            <div class="picture-frame-black pop-up-frame">
+                <img class="main-img" src="" alt="Detalii">
+            </div>
+            <div class="picture-info">
+                <p class="info-text-bold">TITLU LUCRARE</p>
+                <p class="info-text"></p>
+                <p class="info-text"></p>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        const picturi = [
+            { src: 'pictures/MotorGirl.jpeg', titlu: 'Motor Girl', an: '2026', tehnica: 'Ulei pe carton', dimensiuni: '50 x 70 cm' },
+            { src: 'pictures/PinkTree.jpeg', titlu: 'Sakura', an: '2025', tehnica: 'Arta digitala', dimensiuni: '4320 x 5400 px' },
+            { src: 'pictures/Egypt1.jpeg', titlu: 'Ochiul lui Horus', an: '2025', tehnica: 'Grafit', dimensiuni: '25 x 30 cm' },
+            { src: 'pictures/Egypt2.jpeg', titlu: 'Ramses', an: '2025', tehnica: 'Grafit', dimensiuni: '20 x 30 cm' },
+            { src: 'pictures/Vali.jpeg', titlu: 'Vali', an: '2025', tehnica: 'Ulei pe carton', dimensiuni: '50 x 70 cm' }
+        ];
+
+        let currentIndex = 0;
+        const track = document.querySelector('.carousel-track');
+        const modal = document.querySelector('.picture-info-pop-up');
+
+        function genereazaGalerie() {
+            if (!track) return;
+            track.innerHTML = ""; 
+            picturi.forEach((item, index) => {
+                const card = document.createElement('article');
+                card.className = 'picture-card';
+                card.innerHTML = `
+                    <div class="picture-frame-black">
+                        <img class="main-img" src="${item.src}" alt="${item.titlu}">
+                    </div>
+                    <div class="metal-label">
+                        <div class="screw top-left"></div><div class="screw top-right"></div>
+                        <div class="screw bottom-left"></div><div class="screw bottom-right"></div>
+                        <span class="label-text">${item.titlu} - ${item.an}</span>
+                    </div>
+                `;
+                card.onclick = () => {
+                    if (index === currentIndex) deschidePopUp(index);
+                    else { currentIndex = index; updateCarousel(); }
+                };
+                track.appendChild(card);
+            });
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const cards = document.querySelectorAll('.picture-card');
+            cards.forEach((card, i) => {
+                card.classList.remove('active', 'prev', 'next', 'hidden');
+                if (i === currentIndex) card.classList.add('active');
+                else if (i === (currentIndex - 1 + picturi.length) % picturi.length) card.classList.add('prev');
+                else if (i === (currentIndex + 1) % picturi.length) card.classList.add('next');
+                else card.classList.add('hidden');
+            });
+        }
+
+        function deschidePopUp(index) {
+            const p = picturi[index];
+            modal.querySelector('.pop-up-frame .main-img').src = p.src;
+            modal.querySelector('.info-text-bold').textContent = p.titlu + ' - ' + p.an;
+            const infoFields = modal.querySelectorAll('.info-text');
+            infoFields[0].textContent = p.tehnica;
+            infoFields[1].textContent = p.dimensiuni;
+            modal.showModal();
+        }
+
+        document.getElementById('prevBtn').onclick = () => { currentIndex = (currentIndex - 1 + picturi.length) % picturi.length; updateCarousel(); };
+        document.getElementById('nextBtn').onclick = () => { currentIndex = (currentIndex + 1) % picturi.length; updateCarousel(); };
+        modal.onclick = (e) => { if (e.target === modal || e.target.className === 'close-button') modal.close(); };
+
+        genereazaGalerie();
+    </script>
+</body>
+</html>
